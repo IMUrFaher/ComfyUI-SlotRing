@@ -12,7 +12,14 @@ Keep large video diffusion models (e.g. 19.5 GB MiniMax-H3 DiT) inside a **1.5�
 
 ## Motivation & Design Philosophy
 
-This project—together with **[ComfyUI-SparkH3-ROCm](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm)**—started from a single urgent goal: **generating 2MP / 15s MiniMax-H3 video directly on a single 32 GB AMD Radeon AI PRO R9700 (`gfx1201`) under Windows + ROCm.**
+### Universal DiT Scope & Performance Condition
+**`ComfyUI-SlotRing` is designed to work on ALL block-based DiT / diffusion models in ComfyUI** (not limited to MiniMax-H3 — any model using ComfyUI's dynamic VBAR / `prefetch_queue` can attach `SlotRingEnable` to drastically reduce weight VRAM).
+
+- **When SlotRing shines most (`T_compute > T_transfer`)**: SlotRing overlaps block `k+1` H2D weight transfer with block `k` GPU compute. As long as **per-block compute time > per-block weight transfer time**, weight transfer is completely hidden behind compute—giving you both massive VRAM savings and full GPU throughput.
+- **When `T_transfer > T_compute` (transfer-bound)**: On very small resolutions, short sequences, or slow PCIe / cold disk reads where transferring a block takes longer than computing it, SlotRing still saves VRAM, but the GPU has to wait for weights. SlotRing automatically detects this at runtime and prints a rate-limited `[ring-perf]` warning (at most once per 120 s by default, configurable via `COMFY_RING_XFER_WARN_SEC`, zero log spam).
+
+### Origin Story: 2MP / 15s on a Single 32 GB R9700
+This project—together with **[ComfyUI-SparkH3-ROCm](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm)** and **[ComfyUI-H3TEBoost](https://github.com/IMUrFaher/ComfyUI-H3TEBoost)**—started from a single urgent goal: **generating 2MP / 15s MiniMax-H3 video directly on a single 32 GB AMD Radeon AI PRO R9700 (`gfx1201`) under Windows + ROCm.**
 
 At 2MP / 15s (~220k+ tokens), running stock ComfyUI hits two walls at once:
 1. **Weight wall**: The 19.5 GB DiT model alone eats nearly two-thirds of the 32 GB card, leaving almost no room for activations and triggering severe Windows ROCm driver stalls.

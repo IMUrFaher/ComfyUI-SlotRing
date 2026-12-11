@@ -2,14 +2,14 @@
 # Install: git clone https://github.com/IMUrFaher/ComfyUI-SlotRing.git into ComfyUI/custom_nodes/
 # 28 overlay modules: comfy core 21 + comfy_aimdo 6 + comfy_kitchen 1 (+1 aimdo_rocm.dll)
 # deps: ComfyUI==v0.48.2  comfy-aimdo==0.6.2  comfy-kitchen==0.2.43
-# files: 39   total bytes: 1387050
+# files: 39   total bytes: 1391360
 # sha256  size  path
 73593fabe6e109c63b68c0ae4f9c4a26e88bdae5193dd3ce1ce55c9ee777ca07       118  .gitignore
 cab3823cd8c94adef1c69a53f8aa3a94ad161361ad0fdffec0a73640c6672fe4     43804  __init__.py
 6c7d5cc357ad8e52029bec07c1891c55ea424bb3f59b31bd227ae5b2a4a0fa0b     20159  _slotring_boot.py
 3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986     35149  LICENSE
 37636b7aaafae9d4d3fc5b5338d98ad778d4f6005dcaa1070fcba3e0aa0a4ff2      1374  NOTICE
-13abaad9e5c30de721275a62a458445caf49d039d8c27c5ee44fecf03c259493     11541  overlay/comfy/instr_log.py
+b7a24c1e9c98c77f8610b9321b73164a57362cac1eafc546917fd06dbf44b83c     11568  overlay/comfy/instr_log.py
 faf338000ddfbd547a68da2e4562b2413717d6f0dc952ac0e7ccf1ab13a798c3     76934  overlay/comfy/ldm/minimax/model.py
 c18f157ae723c71b69bbabc8040d5f2ff7a4818c794d76bc9018d45c1d271052     16343  overlay/comfy/memory_management.py
 50ed939d31671e5f938dfb939f767b80a7fcd2b1f4786c01ae79e2cde4a2e7d2    101280  overlay/comfy/model_management.py
@@ -20,8 +20,8 @@ dfc09b9419efe47030f81bb9ef58f0a64d216acd87d74c0cf61bdec0f49fb08f    169174  over
 0648c80651df42d6e2dc13cc77e69804da7629cef30d1337bf40e94858845d96     32093  overlay/comfy/sd1_clip.py
 7a0f67d994eac3ab6437e319416bba6f753b051b222815a123a35518ef12a2a3      6690  overlay/comfy/seq_prefetch.py
 0e161f9006e3e9021dfb26908f21f80b7ddee0ec35b0af5354645ea3742ee2db     19218  overlay/comfy/slotring_cache.py
-348977d084739ffa36f06185d894a7129349b7f4c9d7aaa3be139002311b4916      5773  overlay/comfy/slotring_config.py
-9cb9ba47c65bb356bb58007aa4fdcb3f63c0b5638102892f4cf31aca9c1b629a    158198  overlay/comfy/slotring_core.py
+f93db6ec8ef09d7195b3df484ea0705e5731f581767c1fd50ca1567a83121252      5814  overlay/comfy/slotring_config.py
+290c001e4bd8594eefa686bffebe2295bffca2d947d3d73ed13051cecad66995    159794  overlay/comfy/slotring_core.py
 cb9c9515f10429eea5bbbd05d1bf5c75281bae8ceeafa9d87ed3da46019a2d60     16800  overlay/comfy/slotring_evict.py
 70f11225a6345d46c7c7b0185d039b889ce7a1ec1d81f014d025a5c56eefb20d     11537  overlay/comfy/slotring_fastread.py
 7c64ea2733ac6859d126f168ed775b2c8f485d926567addc26fd6151f3f67bef      3879  overlay/comfy/slotring_guard.py
@@ -39,7 +39,7 @@ e10785ca60284cdcc42f1e07f1055db30d262d26bcd5fea754a6f0e0f24a3953      2021  over
 9cbd4b6513321ae493c7d54576c363e6d5bc3fe5f4f39a327d977574147aea39      1921  overlay/comfy_aimdo/vram_buffer.py
 10dead6c21198d95c6e31e6953204dd2141c746799b798b2c582f5926131a4db     20859  overlay/comfy_kitchen/tensor/base.py
 38b3322216f52fba9ae4906981d722b6e3eb0108cb338d6fe06cdbbed1947d32       429  pyproject.toml
-36d09ffac2ed52d4f1e3dd8b60c7da91dac3e1de09043d2821167bcad9207311      8747  README.md
-f9c4aa15f0ab799eabc13a7182e3b428e40e344b01b39a360ceff21b643eb7cc     18466  README_CN.md
+5946f55ca842fd611cda7fcf2a928ee346946bd5b29c1d0af7b525b344bb233c      9944  README.md
+734caddd751cbeb283474567e091cfee146bb2afbe3972d8b2c13192f2c43a89     19915  README_CN.md
 99bc98b08e01c9563393cff18a9282553ba68d0c8e55b5b0bc4eff02fe22a2ff      8361  sage_quant_kernel.py
 4c8ef3bbfae31e61e1df854481a289844d5e60b8fc697563fa752ac16b6153bf     10610  tools/upstream_diff.py

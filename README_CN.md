@@ -13,7 +13,14 @@
 
 ## 设计思路与理念
 
-本项目与 **[ComfyUI-SparkH3-ROCm](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm)** 最初的出发点非常明确：**在单张 32 GB 的 AMD Radeon AI PRO R9700（`gfx1201`，Windows + ROCm）上直接跑通 2MP / 15s 的 MiniMax-H3 视频。**
+### 面向所有 DiT 模型的通用定位与性能前提
+**`ComfyUI-SlotRing` 的目标并不是只服务 MiniMax-H3，而是希望能够套用到所有基于块状（DiT）结构的扩散模型上**——只要模型走 ComfyUI 的动态 VBAR / `prefetch_queue` 路径，串联 `SlotRingEnable` 就能把整模型权重常驻显存压到 1.5–2.0 GB 的小槽环里，显著节省显存。
+
+- **发挥最大效能的核心前提（单块计算时间 > 单块搬运时间）**：槽环用「算第 $k$ 块的同时后台搬第 $k+1$ 块」来隐藏搬运延迟。只要 **单块计算耗时 > 单块 H2D 搬运耗时**，搬运开销就能被计算完全掩盖，既省显存又不掉速。
+- **搬运瓶颈自动提示（不刷屏）**：如果分辨率很小、序列很短或处于冷盘/慢速总线导致 **单块搬运耗时 > 单块计算耗时**，槽环依然能省显存，但 GPU 会出现等搬运的空转。插件内置了零额外同步开销的检测：一旦发现中位搬运耗时大于单块纯计算耗时，会在控制台打印 `[ring-perf]` `WARNING` 提示，并默认每 `120s` 最多打印一次（`COMFY_RING_XFER_WARN_SEC` 可调，设为 `0` 关闭），不会刷屏。
+
+### 最初动因：单卡 32 GB R9700 跑通 2MP / 15s
+本项目与 **[ComfyUI-SparkH3-ROCm](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm)**、**[ComfyUI-H3TEBoost](https://github.com/IMUrFaher/ComfyUI-H3TEBoost)** 最初的出发点非常明确：**在单张 32 GB 的 AMD Radeon AI PRO R9700（`gfx1201`，Windows + ROCm）上直接跑通 2MP / 15s 的 MiniMax-H3 视频。**
 
 在 2MP / 15s（约 22 万+ tokens）下，直接跑上游默认路径会同时撞上两堵显存墙：
 1. **权重墙**：19.5 GB 的 DiT 权重常驻显存，留给激活的空间所剩无几，在 Windows ROCm 下极易触发驱动卡顿或 OOM。
@@ -167,6 +174,7 @@ ComfyUI 在 `main.py` 启动阶段已导入大部分 `comfy.*` 模块，因此�
 | `COMFY_RING_VBAR_RESET` | `1` | 非环模型装载时重置 VBAR 水位 |
 | `COMFY_RING_VERIFY_SLOT` | `0` | 零同步 GPU 槽权重算前/算后指纹校验（仅调试） |
 | `COMFY_RING_WARM_WAIT` | `0` | 首块前等待预填满环（调试） |
+| `COMFY_RING_XFER_WARN_SEC` | `120` | `[ring-perf]` 搬运大于计算告警的限流冷却秒数（`0`=关闭） |
 
 ### 预取 / 流水线 / 驻留与驱逐
 

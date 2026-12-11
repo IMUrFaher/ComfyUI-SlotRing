@@ -2134,6 +2134,30 @@ def _ring_finish(st, device):
                          "纯内核=%.2fs（%.0fms/块）| n=%d  ← 若「等待」≈0 且总时长不变，"
                          "说明 H2D 是【抢 GPU 执行资源】而非被串行化",
                          _wa, _wa / _nn * 1000.0, _ke, _ke / _nn * 1000.0, _nn)
+        # 搬运-计算平衡检测：只有当单块计算耗时 > 单块搬运耗时，槽环才能完全隐藏搬运开销。
+        # 当中位搬运耗时超过单块纯计算耗时时，打印一次性限流 WARNING（默认 120s 冷却，不刷屏）。
+        _cd_s = float(slotring_config.env("COMFY_RING_XFER_WARN_SEC", "120"))
+        if _cd_s > 0.0 and _wp and len(_wp) >= 4 and st.get("pops", 0) >= 4:
+            _xfer_ms = _wp[len(_wp) // 2] * 1000.0
+            _comp_ms = (_ke / _nn * 1000.0) if _nn >= 4 else (
+                max(0.0, (_gpu_ms - _ovl) / _n) if _gpu_ms > 0.0 else 0.0
+            )
+            if _comp_ms > 0.0 and _xfer_ms > _comp_ms:
+                _wst = globals().setdefault("_RING_XFER_WARN_ST", {"last": 0.0, "sup": 0})
+                _now = _tf.monotonic()
+                if _wst["last"] == 0.0 or (_now - _wst["last"]) >= _cd_s:
+                    _sup = _wst["sup"]
+                    _wst["last"] = _now
+                    _wst["sup"] = 0
+                    logging.warning(
+                        "[ring-perf] 搬运耗时大于单块计算（中位搬运 %.0fms/块 > 单块计算 %.0fms/块，等搬运=%.2fs%s）："
+                        "当前处于搬运瓶颈，槽环仍可省显存但无法完全隐藏搬运开销（同类提示 %.0fs 内仅打印一次）",
+                        _xfer_ms, _comp_ms, _ovl / 1000.0,
+                        ("，已折叠 %d 步" % _sup) if _sup else "",
+                        _cd_s,
+                    )
+                else:
+                    _wst["sup"] += 1
     except Exception:
         pass
     _fc = sorted(st.get("fwd_cpu", []))

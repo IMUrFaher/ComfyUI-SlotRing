@@ -57,7 +57,7 @@ TAGS = frozenset((
     "h3-adapt", "h3-attn", "h3-hoist", "h3-mem", "h3-phase", "h3-sage",
     "h3-spark", "h3-xhost", "h3-pack",
     "c-read", "hbf-ph", "cread-tr", "own-guard", "late-refiner",
-    "ring-buf",
+    "ring-buf", "ring-perf",
 ))
 
 # 少数插桩没有方括号标签，用前缀认（都在 100% 属于我们的新文件 / 新分支里）。
@@ -97,7 +97,7 @@ def _is_instr(msg):
 
 # 其余插桩（含决策行）全部静音；ERROR 仍全放（fail-closed 预警）。
 # 需要看全量时设 COMFY_INSTR_LOG=on。
-_ALWAYS_MSG = ("[ring] 开环",)
+_ALWAYS_MSG = ("[ring] 开环", "[ring-perf]")
 
 
 def _is_always(msg):
