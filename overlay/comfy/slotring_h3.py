@@ -491,7 +491,7 @@ def _stream_attention_plan(transformer_options, A, s=None):
     and the full attention-output buffers.
 
     When a Spark override is active on a sparse step/block, returns `"stock"`
-    so `_override_attention_bthd` drives Spark (using B2 chunked producer when
+    so `_override_attention_bthd` drives Spark (using the fused chunked producer when
     enabled). On Spark's dense steps/blocks (warmup / `dense_blocks`), falls
     through to the underlying dense backend so dense steps can also use
     `stream_sage`.

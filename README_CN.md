@@ -7,7 +7,7 @@
 - **安装**：`git clone https://github.com/IMUrFaher/ComfyUI-SlotRing.git` 放入 `ComfyUI/custom_nodes/`；无需修改 ComfyUI 源码、`.venv` 或启动脚本。
 - **卸载**：删除本目录即可。
 - **自动 `gfx1201` INT8 绕过**：`_slotring_boot.py` 在检测到 AMD `gfx1201`（R9700 / RX 9070 系列）时，自动在进程内禁用 `comfy_kitchen.backends.hip._use_tiled_int8` 并改走 `_C.int8_gemm`（零 `.venv` 修改；如需关闭设 `COMFY_CK_NO_TILED=0`）。
-- **配套稀疏注意力节点**：配合 **[ComfyUI-SparkH3-ROCm](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm)** 可在 MiniMax-H3 2MP/15s 上启用路径 B2 融合分块稀疏注意力。
+- **配套稀疏注意力节点**：配合 **[ComfyUI-SparkH3-ROCm](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm)** 可在 MiniMax-H3 2MP/15s 上启用融合分块稀疏注意力。
 
 ---
 
@@ -26,7 +26,7 @@
     - **无损档（`mlp`）**：MLP 与 `FinalLayer` 分块计算，数值与上游一致，零画质损失削掉数 GB 激活尖峰；
     - **轻微有损 + 提速降显存档（`attn` / `max`）**：引入 INT8 流式稠密注意力（`stream_sage`）跳过整张 `Q / K / V` 分配，并在 `max` 档进一步将 `Q / X` 走宿主暂存，最终把 **2MP / 15s 的整机显存占用压到最低 ~20 GB 左右**，在 R9700 上稳定跑通。
 - **[`ComfyUI-SparkH3-ROCm`](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm)（稀疏注意力计算加速）**
-  - 在采样稀疏步接管注意力计算，通过自编译的 Path B2 融合分块 HIP 核（`int8_summary` / `prev_stats`）在继续削减激活峰值的同时带来 **1.6–1.9×** 的计算加速（相对非融合基线 PSNR ~70.5 dB）。
+  - 在采样稀疏步接管注意力计算，通过自编译的融合分块产流 HIP 核（`int8_summary` / `prev_stats`）在继续削减激活峰值的同时带来 **1.6–1.9×** 的计算加速（相对非融合基线 PSNR ~70.5 dB）。
 
 ---
 
@@ -39,7 +39,7 @@
 | MiniMax-H3 1MP / 10s 显存峰值（冷 / 稳） | `27.1 / 22.9 GB` | **`16.2 / 7.3 GB`** | **−40% / −68%** |
 | MiniMax-H3 1MP / 10s 数值一致性 | 基线 | **PSNR = ∞** | 逐字节一致 |
 | QLC NVMe 读盘吞吐（`aimdo_rocm.dll`） | `391 MB/s`（`112.1 s`） | **`3,754 MB/s`（`9.4 s`）** | **9.6× 提速** |
-| MiniMax-H3 2MP / 15s（227k tokens）+ SparkH3 B2 | 爆显存 / >28 GB | **总活跃显存 ≈ 13.2 GB** | 稳定运行 |
+| MiniMax-H3 2MP / 15s（227k tokens）+ SparkH3-ROCm | 爆显存 / >28 GB | **总活跃显存 ≈ 13.2 GB** | 稳定运行 |
 
 ---
 
@@ -238,8 +238,8 @@ ComfyUI 在 `main.py` 启动阶段已导入大部分 `comfy.*` 模块，因此�
 
 ## 5. H3 扩展与跨节点集成协议
 
-### 5.1 Spark-H3 B2 分块融合接入（`overlay/comfy/slotring_h3.py`）
-- `_override_attention_bthd` 检测到 [ComfyUI-SparkH3-ROCm](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm) 挂入的 `spark_patch.run_chunked` 且 `chunk_mode != "off"` 时，以 64-对齐分块流式调用 B2 融合核，全程不分配整张 Q/K/V；`qkv_proj / out_proj` 通过 `_prepared` 块外提升，输出分块原地加回 `x`。
+### 5.1 Spark-H3 融合分块产流接入（`overlay/comfy/slotring_h3.py`）
+- `_override_attention_bthd` 检测到 [ComfyUI-SparkH3-ROCm](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm) 挂入的 `spark_patch.run_chunked` 且 `chunk_mode != "off"` 时，以 64-对齐分块流式调用融合分块核，全程不分配整张 Q/K/V；`qkv_proj / out_proj` 通过 `_prepared` 块外提升，输出分块原地加回 `x`。
 - `_stream_attention_plan` 将 Spark 热身稠密步与 `dense_blocks` 路由到 `stream_sage`。
 - `_sage_kernel()` 向上遍历 1–5 级目录加载节点根目录的 `sage_quant_kernel.py`（实测 2MP/15s Step 1 稠密步由 720s 降至 639s）。
 - `overlay/comfy/ldm/minimax/model.py` 已将 `FinalLayer.forward` 改为分块计算（消除 2MP/15s 末尾 ~8.8 GiB fp32 尖峰），并在 `stream_sage` 分支前初始化 `_tr`。

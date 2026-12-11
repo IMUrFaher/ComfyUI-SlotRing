@@ -6,7 +6,7 @@
 
 Keep large video diffusion models (e.g. 19.5 GB MiniMax-H3 DiT) inside a **1.5–2.0 GB** GPU slot ring instead of pinning the full model in VRAM, overlap H2D weight transfers with GPU compute, and unlock 2MP / 15s generation on a 32 GB R9700.
 
-> Pairs natively with **[ComfyUI-SparkH3-ROCm](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm)** for chunked sparse attention (Path B2) on MiniMax-H3.
+> Pairs natively with **[ComfyUI-SparkH3-ROCm](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm)** for fused chunked sparse attention on MiniMax-H3.
 
 ---
 
@@ -25,7 +25,7 @@ The two repositories split this problem cleanly into two cooperating layers:
     - **Lossless (`mlp`)**: Chunks the MLP and `FinalLayer` with bit-equivalent math to cut multi-GB activation spikes at zero quality cost.
     - **Slight precision trade-off for much lower VRAM + faster dense steps (`attn` / `max`)**: Streams INT8 quantized dense attention (`stream_sage`) without materializing full bf16 `Q/K/V`, and optionally host-stages `Q/X` (`max`), bringing **2MP / 15s total VRAM down to ~20 GB** on the R9700.
 - **[`ComfyUI-SparkH3-ROCm`](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm) (sparse attention engine)**:
-  - Replaces dense attention on sparse steps with fused Path B2 chunked HIP kernels (`int8_summary` / `prev_stats`), eliminating full `Q/K/V` allocation while delivering **1.6–1.9×** faster attention at ~70.5 dB PSNR relative to unfused Spark.
+  - Replaces dense attention on sparse steps with fused chunked-producer HIP kernels (`int8_summary` / `prev_stats`), eliminating full `Q/K/V` allocation while delivering **1.6–1.9×** faster attention at ~70.5 dB PSNR relative to unfused Spark.
 
 ---
 
@@ -38,7 +38,7 @@ The two repositories split this problem cleanly into two cooperating layers:
 | **MiniMax-H3 1MP / 10s** — Peak VRAM (cold / steady) | 27.1 / 22.9 GB | **16.2 / 7.3 GB** | **−40% / −68%** |
 | **MiniMax-H3 1MP / 10s** — Output fidelity | Baseline | **PSNR = ∞** | **Bit-exact** |
 | **NVMe Weight Read (`aimdo_rocm.dll`)** | 391 MB/s (112.1 s) | **3,754 MB/s (9.4 s)** | **9.6× faster** |
-| **MiniMax-H3 2MP / 15s (227k tokens)** + SparkH3-ROCm B2 | OOM / >28 GB | **~13.2 GB active VRAM** | Fits comfortably |
+| **MiniMax-H3 2MP / 15s (227k tokens)** + SparkH3-ROCm | OOM / >28 GB | **~13.2 GB active VRAM** | Fits comfortably |
 
 ### Built-in R9700 (`gfx1201`) Optimizations
 
@@ -53,7 +53,7 @@ The two repositories split this problem cleanly into two cooperating layers:
    - The bundled `aimdo_rocm.dll` transparently re-opens handles via `ReOpenFile(..., FILE_FLAG_OVERLAPPED | FILE_FLAG_SEQUENTIAL_SCAN)` (lock-free 64-entry cache; `AIMDO_NO_REOPEN=1` to disable) and gates sequential prefetch before VBAR faults.
 4. **MiniMax-H3 Activation Reduction & Cross-Node Hooks**
    - One-click `act_reduce` dropdown (`env` / `off` / `mlp` / `attn` / `max`) controlling chunked MLP, streaming INT8 dense attention (`sage_quant_kernel.py`), and chunked `FinalLayer` (eliminating an ~8.8 GiB fp32 tail spike at 2MP/15s).
-   - Native zero-copy streaming hook for [ComfyUI-SparkH3-ROCm](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm) Path B2 (`spark_attn_chunked`).
+   - Native zero-copy streaming hook for [ComfyUI-SparkH3-ROCm](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm) fused chunked producer (`spark_attn_chunked`).
 
 ---
 
