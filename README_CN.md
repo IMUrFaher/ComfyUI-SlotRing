@@ -11,6 +11,25 @@
 
 ---
 
+## 设计思路与理念
+
+本项目与 **[ComfyUI-SparkH3-ROCm](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm)** 最初的出发点非常明确：**在单张 32 GB 的 AMD Radeon AI PRO R9700（`gfx1201`，Windows + ROCm）上直接跑通 2MP / 15s 的 MiniMax-H3 视频。**
+
+在 2MP / 15s（约 22 万+ tokens）下，直接跑上游默认路径会同时撞上两堵显存墙：
+1. **权重墙**：19.5 GB 的 DiT 权重常驻显存，留给激活的空间所剩无几，在 Windows ROCm 下极易触发驱动卡顿或 OOM。
+2. **激活峰值墙**：整张 bf16 `Q / K / V`、MLP 宽中间张量以及末尾 `FinalLayer` 的 fp32 尖峰会把峰值显存直接顶穿 32 GB。
+
+因此两个仓库按职责解耦协作，用极小的精度代价换取显存与速度的双向突破：
+- **`ComfyUI-SlotRing`（本仓库：权重流式调度 + 激活峰值削减）**
+  - 把 DiT 权重收进固定 **1.5–2.0 GB** 的多槽环形显存缓冲，多线程 H2D 搬运与 GPU 计算重叠，先腾出 ~18 GB 显存空间。
+  - 提供分档的 **激活削减策略（`act_reduce`）**：
+    - **无损档（`mlp`）**：MLP 与 `FinalLayer` 分块计算，数值与上游一致，零画质损失削掉数 GB 激活尖峰；
+    - **轻微有损 + 提速降显存档（`attn` / `max`）**：引入 INT8 流式稠密注意力（`stream_sage`）跳过整张 `Q / K / V` 分配，并在 `max` 档进一步将 `Q / X` 走宿主暂存，最终把 **2MP / 15s 的整机显存占用压到最低 ~20 GB 左右**，在 R9700 上稳定跑通。
+- **[`ComfyUI-SparkH3-ROCm`](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm)（稀疏注意力计算加速）**
+  - 在采样稀疏步接管注意力计算，通过自编译的 Path B2 融合分块 HIP 核（`int8_summary` / `prev_stats`）在继续削减激活峰值的同时带来 **1.6–1.9×** 的计算加速（相对非融合基线 PSNR ~70.5 dB）。
+
+---
+
 ## R9700（`gfx1201`）实测收益
 
 | 测试项（Radeon AI PRO R9700 32 GB，Windows + ROCm） | 全驻留基线 | **启用 ComfyUI-SlotRing** | 变化 |

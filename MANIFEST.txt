@@ -2,7 +2,7 @@
 # Install: git clone https://github.com/IMUrFaher/ComfyUI-SlotRing.git into ComfyUI/custom_nodes/
 # 28 overlay modules: comfy core 21 + comfy_aimdo 6 + comfy_kitchen 1 (+1 aimdo_rocm.dll)
 # deps: ComfyUI==v0.48.2  comfy-aimdo==0.6.2  comfy-kitchen==0.2.43
-# files: 39   total bytes: 1383107
+# files: 39   total bytes: 1386879
 # sha256  size  path
 73593fabe6e109c63b68c0ae4f9c4a26e88bdae5193dd3ce1ce55c9ee777ca07       118  .gitignore
 cab3823cd8c94adef1c69a53f8aa3a94ad161361ad0fdffec0a73640c6672fe4     43804  __init__.py
@@ -39,7 +39,7 @@ e10785ca60284cdcc42f1e07f1055db30d262d26bcd5fea754a6f0e0f24a3953      2021  over
 9cbd4b6513321ae493c7d54576c363e6d5bc3fe5f4f39a327d977574147aea39      1921  overlay/comfy_aimdo/vram_buffer.py
 10dead6c21198d95c6e31e6953204dd2141c746799b798b2c582f5926131a4db     20859  overlay/comfy_kitchen/tensor/base.py
 38b3322216f52fba9ae4906981d722b6e3eb0108cb338d6fe06cdbbed1947d32       429  pyproject.toml
-e853f1e68361916db0a3f99f2461c36c8953e090228986722b90bcff4d6f6aee      6871  README.md
-b11a498d2e3a0f331819b2354cf3a18f20d10767727649878f6016b628f1b1cc     16567  README_CN.md
+2a476255ada79724b4cd4df20b1ca0d962ea4c61c23ada754d6de039c2ffb998      8738  README.md
+a56f6ba366f53f1ec34be017dd0979794088b46da0e50b654c37695e5f016a7c     18472  README_CN.md
 99bc98b08e01c9563393cff18a9282553ba68d0c8e55b5b0bc4eff02fe22a2ff      8361  sage_quant_kernel.py
 4c8ef3bbfae31e61e1df854481a289844d5e60b8fc697563fa752ac16b6153bf     10610  tools/upstream_diff.py

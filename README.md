@@ -10,6 +10,25 @@ Keep large video diffusion models (e.g. 19.5 GB MiniMax-H3 DiT) inside a **1.5�
 
 ---
 
+## Motivation & Design Philosophy
+
+This project—together with **[ComfyUI-SparkH3-ROCm](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm)**—started from a single urgent goal: **generating 2MP / 15s MiniMax-H3 video directly on a single 32 GB AMD Radeon AI PRO R9700 (`gfx1201`) under Windows + ROCm.**
+
+At 2MP / 15s (~220k+ tokens), running stock ComfyUI hits two walls at once:
+1. **Weight wall**: The 19.5 GB DiT model alone eats nearly two-thirds of the 32 GB card, leaving almost no room for activations and triggering severe Windows ROCm driver stalls.
+2. **Activation wall**: Full-sequence `Q / K / V`, dense MLP intermediates, and the `FinalLayer` fp32 tail spike push peak VRAM far past 32 GB.
+
+The two repositories split this problem cleanly into two cooperating layers:
+- **`ComfyUI-SlotRing` (this repo — memory & activation engine)**:
+  - Streams DiT weights through a fixed **1.5–2.0 GB** GPU slot ring overlapped with compute, freeing ~18 GB of VRAM before sampling even starts.
+  - Provides tiered **activation peak reduction** (`act_reduce`):
+    - **Lossless (`mlp`)**: Chunks the MLP and `FinalLayer` with bit-equivalent math to cut multi-GB activation spikes at zero quality cost.
+    - **Slight precision trade-off for much lower VRAM + faster dense steps (`attn` / `max`)**: Streams INT8 quantized dense attention (`stream_sage`) without materializing full bf16 `Q/K/V`, and optionally host-stages `Q/X` (`max`), bringing **2MP / 15s total VRAM down to ~20 GB** on the R9700.
+- **[`ComfyUI-SparkH3-ROCm`](https://github.com/IMUrFaher/ComfyUI-SparkH3-ROCm) (sparse attention engine)**:
+  - Replaces dense attention on sparse steps with fused Path B2 chunked HIP kernels (`int8_summary` / `prev_stats`), eliminating full `Q/K/V` allocation while delivering **1.6–1.9×** faster attention at ~70.5 dB PSNR relative to unfused Spark.
+
+---
+
 ## Highlights & Measured R9700 (`gfx1201`) Gains
 
 | Workload (AMD Radeon AI PRO R9700 32 GB, Windows + ROCm) | Full-Resident Baseline | **With ComfyUI-SlotRing** | Improvement |
