@@ -2,7 +2,7 @@
 # Install: git clone https://github.com/IMUrFaher/ComfyUI-SlotRing.git into ComfyUI/custom_nodes/
 # 28 overlay modules: comfy core 21 + comfy_aimdo 6 + comfy_kitchen 1 (+1 aimdo_rocm.dll)
 # deps: ComfyUI==v0.48.2  comfy-aimdo==0.6.2  comfy-kitchen==0.2.43
-# files: 39   total bytes: 1386889
+# files: 39   total bytes: 1387050
 # sha256  size  path
 73593fabe6e109c63b68c0ae4f9c4a26e88bdae5193dd3ce1ce55c9ee777ca07       118  .gitignore
 cab3823cd8c94adef1c69a53f8aa3a94ad161361ad0fdffec0a73640c6672fe4     43804  __init__.py
@@ -12,7 +12,7 @@ cab3823cd8c94adef1c69a53f8aa3a94ad161361ad0fdffec0a73640c6672fe4     43804  __in
 13abaad9e5c30de721275a62a458445caf49d039d8c27c5ee44fecf03c259493     11541  overlay/comfy/instr_log.py
 faf338000ddfbd547a68da2e4562b2413717d6f0dc952ac0e7ccf1ab13a798c3     76934  overlay/comfy/ldm/minimax/model.py
 c18f157ae723c71b69bbabc8040d5f2ff7a4818c794d76bc9018d45c1d271052     16343  overlay/comfy/memory_management.py
-e1c01a3ef122155e1465ffc903caef51c48944d5c19b3fdeaca8a6f5aef5cc50    101227  overlay/comfy/model_management.py
+50ed939d31671e5f938dfb939f767b80a7fcd2b1f4786c01ae79e2cde4a2e7d2    101280  overlay/comfy/model_management.py
 d0d3b7b3563d0d17313d4af4547b279759c8bd890eaefb1e97dd217930492235    114491  overlay/comfy/model_patcher.py
 99f1bfe88fa1dfe2deaf9b33f5df93606b25655a743746e21045c9b089cb3fa7     35075  overlay/comfy/model_prefetch.py
 dfc09b9419efe47030f81bb9ef58f0a64d216acd87d74c0cf61bdec0f49fb08f    169174  overlay/comfy/ops.py
@@ -34,7 +34,7 @@ dd3ac5cbf218001ac1ba3ed9b010a8cce5d3d9cc89d52552a35addcaff58a678      1542  over
 0c59a6d83330d7694671f149a3dd9aa52fb8d6c103293b520fb5803c5fca924c    268288  overlay/comfy_aimdo/aimdo_rocm.dll
 15b1be566ab6b88d61a10b1dd65385772e26b1e140003ac0fc3d0a6f7f74ad4e      9267  overlay/comfy_aimdo/control.py
 43250787a33087682df8e55f121560c061703e59ad87ff67fd34947b09d92c46      6431  overlay/comfy_aimdo/host_buffer.py
-f80bf22833ca4fcbc27fe39bda4c165bae1d37d5a3820ac0eafda01d363ba8a4      7270  overlay/comfy_aimdo/model_vbar.py
+a9c4945e6d8e3e5f46f0518501b9beb1ae1d89aca668c5fc132ef8aa1a69de98      7378  overlay/comfy_aimdo/model_vbar.py
 e10785ca60284cdcc42f1e07f1055db30d262d26bcd5fea754a6f0e0f24a3953      2021  overlay/comfy_aimdo/torch.py
 9cbd4b6513321ae493c7d54576c363e6d5bc3fe5f4f39a327d977574147aea39      1921  overlay/comfy_aimdo/vram_buffer.py
 10dead6c21198d95c6e31e6953204dd2141c746799b798b2c582f5926131a4db     20859  overlay/comfy_kitchen/tensor/base.py

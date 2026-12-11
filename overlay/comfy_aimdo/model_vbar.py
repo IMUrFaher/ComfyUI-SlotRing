@@ -109,6 +109,8 @@ class ModelVBAR:
             raise RuntimeError(f"Fault failed: {res}")
 
     def unpin(self, alloc, size):
+        if self._ptr is None:
+            return
         offset = alloc - self.base_addr
         if not lib.vbar_unpin(self._devctx, self._ptr, offset, size):
             raise RuntimeError("VBAR unpin failed")
@@ -163,7 +165,8 @@ def vbar_fault(alloc):
 def vbar_unpin(alloc):
     if alloc is not None:
         vbar, offset, size = alloc
-        vbar.unpin(offset, size)
+        if getattr(vbar, "_ptr", None) is not None:
+            vbar.unpin(offset, size)
 
 def vbar_signature_compare(a, b):
     if a is None or b is None:

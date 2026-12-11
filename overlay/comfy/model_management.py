@@ -1849,7 +1849,7 @@ def uncast_weights(offload_state):
             if offload_stream is not None:
                 offload_stream.wait_stream(current_stream(device))
         finally:
-            if allocation is not None:
+            if allocation is not None and getattr(allocation[0], "_ptr", None) is not None:
                 comfy_aimdo.model_vbar.vbar_unpin(allocation)
 
 def cleanup_vbar_casts():
