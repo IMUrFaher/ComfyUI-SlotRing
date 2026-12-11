@@ -1,0 +1,27 @@
+ComfyUI-SlotRing
+Copyright (c) 2026 IMUrFaher
+
+This project is licensed under the GNU General Public License v3.0 (see LICENSE).
+
+================================================================================
+Upstream Projects & Attributions
+================================================================================
+
+1. ComfyUI (https://github.com/comfyanonymous/ComfyUI)
+   License: GNU General Public License v3.0
+   Files under overlay/comfy/ include modified versions of ComfyUI core modules
+   aligned to ComfyUI v0.48.2.
+
+2. comfy-aimdo (https://github.com/Comfy-Org/comfy-aimdo)
+   Files under overlay/comfy_aimdo/ include modified Python bindings aligned to
+   comfy-aimdo 0.6.2 and a locally built Windows ROCm binary (aimdo_rocm.dll).
+   Key C-layer modification in aimdo_rocm.dll (src-win/xfer-file-plat.c):
+   - Re-opens synchronous Python/safetensors file handles with
+     ReOpenFile(h, GENERIC_READ, FILE_SHARE_*, FILE_FLAG_OVERLAPPED | FILE_FLAG_SEQUENTIAL_SCAN)
+     cached per handle (64-entry lock-free table; disable via AIMDO_NO_REOPEN=1),
+     removing Windows driver I/O serialization on multi-threaded NVMe weight reads
+     (measured 391 MB/s -> 3754 MB/s on QLC NVMe).
+
+3. comfy-kitchen (https://github.com/Comfy-Org/comfy-kitchen)
+   License: Apache License 2.0
+   overlay/comfy_kitchen/tensor/base.py is aligned to comfy-kitchen 0.2.43.

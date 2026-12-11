@@ -1,0 +1,15 @@
+[project]
+name = "comfyui-slotring"
+description = "Slot-ring streaming weight manager and AMD Radeon AI PRO R9700 (gfx1201 / Windows ROCm) optimization suite for ComfyUI."
+version = "1.0.0"
+license = { file = "LICENSE" }
+readme = "README.md"
+requires-python = ">=3.10"
+
+[project.urls]
+Repository = "https://github.com/IMUrFaher/ComfyUI-SlotRing"
+
+[tool.comfy]
+PublisherId = "imurfaher"
+DisplayName = "ComfyUI-SlotRing"
+Icon = ""

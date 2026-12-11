@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+*$py.class
+*.bak*
+*.orig
+*.log
+.DS_Store
+Thumbs.db
+overlay/comfy/_ns.py
+overlay/comfy/_rs.py
